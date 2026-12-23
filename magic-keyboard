@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+umask 077
+
+die() {
+  printf 'Error: %s\n' "$*" >&2
+  exit 1
+}
+
+usage() {
+  cat <<'HELP'
+Apple Magic Keyboard Linux
+Usage: ./magic-keyboard [command] [--dry-run] [--profile a1843-iso-en]
+  help         Show this guide
+  version      Print the CLI version
+  detect       Identify the environment, driver and keyboards
+  status       Also show GNOME settings, backup, pairing and battery
+  configure    Confirm your keyboard and apply the profile interactively
+  install      Apply settings with explicit --profile a1843-iso-en
+  bluetooth    Check paired keyboards and guide pairing in GNOME
+  restore      Restore the original settings and archive the backup
+  uninstall    Undo the installation, keeping backups and pairings
+
+Without a command, open a guided menu (status outside a terminal).
+--dry-run previews changes without writing files or starting Settings.
+The profile is for A1843 International English ISO only. Driver changes
+affect ALL hid_apple devices. GNOME options affect all input sources.
+HELP
+}
+
+dir=$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")
+# Only load shipped code from the checkout, never profile or backup data.
+source "$dir/scripts/profiles.sh"
+source "$dir/scripts/detect.sh"
+source "$dir/scripts/settings.sh"
+
+guided_menu() {
+  printf '%s\n' 'Apple Magic Keyboard Linux' '1) Check my keyboard and settings' \
+    '2) Set up an A1843 keyboard' '3) Pair over Bluetooth' '4) Restore original settings' '5) Quit'
+  read -r -p 'Choose 1-5: ' answer || die 'No choice received.'
+  case $answer in
+    1) action=status ;;
+    2) action=configure ;;
+    3) action=bluetooth ;;
+    4) action=restore ;;
+    5) exit 0 ;;
+    *) die 'Choose a number from 1 to 5.' ;;
+  esac
+}
+
+action='' profile='' dry_run=false
+while (($#)); do
+  case $1 in
+    --dry-run)
+      if $dry_run; then die 'Specify --dry-run only once.'; fi
+      dry_run=true
+      ;;
+    '') die 'Empty argument. Run ./magic-keyboard help.' ;;
+    --profile)
+      [[ $# -ge 2 && -z $profile && $2 == a1843-iso-en ]] || die 'Expected --profile a1843-iso-en once.'
+      profile=$2
+      shift
+      ;;
+    *)
+      [[ -z $action ]] || die 'Unexpected argument. See help.'
+      action=$1
+      ;;
+  esac
+  shift
+done
+if [[ -n $profile && $action != install && $action != configure ]]; then
+  die '--profile is only available for install and configure.'
+fi
+if [[ -z $action ]]; then
+  action=status
+  if [[ -t 0 && $dry_run == false ]]; then guided_menu; fi
+fi
+case $action in
+  help | -h | --help)
+    usage
+    exit 0
+    ;;
+  version | -V | --version)
+    echo 'magic-keyboard 0.1.0'
+    exit 0
+    ;;
+  detect | status | configure | install | restore | uninstall | bluetooth) ;;
+  *) die 'Unknown command. Run ./magic-keyboard help.' ;;
+esac
+((EUID != 0)) || die 'Run as your regular desktop user, without sudo.'
+[[ $(uname -s) == Linux ]] || die 'Linux is required.'
+read_environment
+case $action in
+  detect) detect ;;
+  status) status ;;
+  bluetooth) bluetooth ;;
+  install | configure)
+    [[ $action == configure || -n $profile ]] || die 'Confirm an International English ISO keyboard with --profile a1843-iso-en, or use configure.'
+    load_profile "${profile:-a1843-iso-en}"
+    change_settings
+    ;;
+  restore | uninstall)
+    load_profile a1843-iso-en
+    change_settings
+    ;;
+esac

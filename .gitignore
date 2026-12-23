@@ -1,0 +1,9 @@
+*~
+*.swp
+*.bak
+*.log
+.env
+.env.*
+.local/
+backups/
+coverage/

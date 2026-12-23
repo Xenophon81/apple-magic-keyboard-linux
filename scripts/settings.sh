@@ -58,7 +58,7 @@ check_platform() {
   done
   if ! $undo; then
     scan_keyboards
-    $a1843 || die 'Connect the A1843 via USB (05ac:026c) for setup.'
+    $a1843 || die 'Connect the A1843 via USB or paired Bluetooth for setup.'
     local names
     names=$(modinfo -F parm hid_apple) || die 'Cannot inspect hid_apple.'
     for key in iso_layout fnmode; do
@@ -220,7 +220,7 @@ change_settings() {
   echo 'Driver settings affect ALL hid_apple keyboards. GNOME options affect every input source.'
   if ! $dry_run; then
     if [[ $action == configure ]]; then
-      echo "Check the model on the back and the key legends. Keep the USB cable attached."
+      echo "Check the model on the back and the key legends. Keep the keyboard connected."
       confirm "Set up an A1843 $language $geometry keyboard (tall Return, extra key beside left Shift)?"
     elif $undo && [[ -t 0 ]]; then
       confirm 'Restore the first snapshot and archive it?'

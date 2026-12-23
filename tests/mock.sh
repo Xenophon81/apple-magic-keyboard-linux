@@ -57,7 +57,7 @@ case $command_name in
     [[ ! -f $ROOT/offline ]]
     case $* in
       'devices Paired')
-        printf 'Device %s Private Magic Keyboard\n' "$ADDRESS"
+        printf 'Device %s %s\n' "$ADDRESS" "$(<"$ROOT/alias")"
         echo 'Device invalid Other Magic Keyboard'
         ;;
       "info $ADDRESS") cat "$ROOT/paired" ;;
@@ -66,7 +66,7 @@ case $command_name in
     ;;
   upower)
     [[ $1 == -d && ! -f $ROOT/offline ]]
-    printf '%s\n' 'Device: mock' ' model: Private Magic Keyboard' ' percentage: 72%' 'Device: other' ' percentage: 4%'
+    printf '%s\n' 'Device: mock' ' model: Private Magic Keyboard' ' percentage: 100%' 'Device: other' ' percentage: 4%'
     ;;
   gnome-control-center)
     [[ $* == bluetooth ]]

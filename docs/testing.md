@@ -51,6 +51,8 @@ plan. Avoid changing shared driver settings while others use the machine.
 - [ ] Reboot and check the active module values, input sources and keys.
 - [ ] Pair manually or verify the existing pairing. Disconnect USB, check
       typing over Bluetooth and compare the reported battery with GNOME.
+      With USB disconnected, verify A1843 detection and run
+      `configure --dry-run` before repeating setup over Bluetooth.
 - [ ] Test reconnect after power cycling. Record sleep, wake by keyboard
       and reconnect after wake as separate outcomes.
 - [ ] Preview and run restore. Verify the baseline, archived backup,

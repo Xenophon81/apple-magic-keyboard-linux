@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
 # Classify the transport and Apple IDs independently of printed key legends.
-# Only a verified USB ID may offer a configurable profile.
+# USB and Bluetooth use different vendor IDs.
 identify_profile() {
   local transport=$1 vendor=$2 product=$3 name=$4
-  if [[ $vendor != 05ac ]]; then
-    echo unknown
-  elif [[ $transport == usb && $product == 026c ]]; then
+  if [[ $transport:$vendor:$product == usb:05ac:026c || $transport:$vendor:$product == bluetooth:004c:026c ]]; then
     echo a1843-iso-en
-  elif [[ ${name,,} == *keyboard* ]]; then
+  elif [[ $vendor == 05ac && ${name,,} == *keyboard* ]]; then
     echo generic
   else
     echo unknown

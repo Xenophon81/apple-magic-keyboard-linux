@@ -1,7 +1,6 @@
 # Security policy
 
-The 0.1.0 milestone is under development. Report issues against the latest
-source and include the affected version or commit.
+Report issues against the latest release and include the affected version or commit.
 
 ## Private reporting
 

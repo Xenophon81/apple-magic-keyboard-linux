@@ -16,7 +16,10 @@ English ISO, was tested on Ubuntu 24.04 LTS with GNOME on X11 and kernel
 | Top row | Media controls by default and standard function keys with Fn |
 | Wireless | Bluetooth connection and UPower battery reporting |
 
-These observations predate the rewritten utility. The new implementation
+A later physical test confirmed the pairing, connection and a 100% battery
+reading. BlueZ reported `bluetooth:v004Cp026Cd0206`. The corrected
+Bluetooth identification and setup path passed isolated regression tests
+and still needs a hardware check. The full installation and restore cycle
 still needs the [manual validation pass](testing.md). In particular,
 reboot persistence, suspend and wake are open questions.
 

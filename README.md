@@ -1,21 +1,19 @@
 # Apple Magic Keyboard Linux
 
-A small Bash utility for checking an Apple keyboard and configuring the
-**Magic Keyboard with Numeric Keypad, A1843 International English ISO**
-on Ubuntu GNOME. It uses the Linux Apple HID driver, GNOME input sources,
-BlueZ and UPower. It runs on demand and installs no service.
+Get the expected symbols and media keys on an **Apple Magic Keyboard
+with Numeric Keypad (A1843, International English ISO)** on Ubuntu GNOME.
+Check the connection and battery, preview changes and restore your original
+settings. The utility runs when you open it and installs no background service.
 
-**0.1.0 development milestone · Unreleased · [MIT](LICENSE)**
-
-On this keyboard, a mismatch between the driver and the desktop layout can
-put the backtick and section sign on unexpected keys. Right Option + 2 may
-also produce the wrong symbol. The included profile combines the driver
-settings and XKB mapping that worked on one physical keyboard.
+**v0.1.0 · [MIT](LICENSE)**
 
 ## Quick start
 
-Connect the keyboard by USB. In a terminal inside the project directory,
-run these checks as your regular desktop user.
+1. Download the source archive from GitHub Releases, extract it
+   and open a terminal in the extracted folder.
+2. Connect your keyboard by USB or pair it in Bluetooth Settings and make
+   sure it is connected.
+3. Check what the utility detects and preview the changes as your normal user.
 
 ```bash
 ./magic-keyboard detect
@@ -38,7 +36,7 @@ Keep the cable available while testing.
 | Hardware or environment | Evidence | CLI behavior |
 | --- | --- | --- |
 | A1843, numeric keypad, International English ISO, USB `05ac:026c` | Original settings tested on one unit | Offers `a1843-iso-en` with user confirmation |
-| Same unit over Bluetooth | Connectivity and UPower reporting observed | Pairing guidance and status. Connect USB for configuration |
+| Same unit over Bluetooth | Pairing, connection and 100% battery reading verified | Setup available when connected and identified. New setup path tested with simulated devices only |
 | Ubuntu 24.04 LTS, GNOME, X11, kernel `7.0.0-56-generic` | Original test environment | Configuration target |
 | Other kernels on that desktop | Untested | Requires both module parameters. Check your kernel's parameter meanings |
 | Other Apple keyboards or key legends | Experimental identification only | Generic detection. No settings profile |
@@ -52,8 +50,9 @@ behavior still need physical testing. See the [hardware notes](docs/hardware-com
 
 Use Bash 5, standard Ubuntu utilities, `flock`, `gsettings`, `modinfo`,
 `sudo` and `update-initramfs`. Settings changes need a writable GNOME
-session with D-Bus. Optional tools are `bluetoothctl` (BlueZ),
-`gnome-control-center` and `upower`.
+session with D-Bus. Bluetooth identification uses
+`bluetoothctl` (BlueZ). Battery readings use `upower`. Opening GNOME
+Settings from the utility uses `gnome-control-center`.
 
 Keep `magic-keyboard` and `scripts/` together in a trusted checkout.
 If an archive lost the executable bit, run `chmod +x magic-keyboard`.
@@ -123,8 +122,8 @@ keys worked directly and holding **Fn** produced standard function keys.
 
 ## USB, Bluetooth and battery
 
-1. Use a USB data cable for initial detection and configuration. A USB ID
-   cannot distinguish regional key legends.
+1. If your keyboard is already connected over Bluetooth and `detect` shows
+   A1843, you can configure it without a cable. Check the printed keys too.
 2. Run `./magic-keyboard bluetooth` to check existing pairings. For a new
    pairing, open Bluetooth Settings, disconnect USB and power-cycle the keyboard.
 3. Choose your own keyboard. Verify the pairing prompt, type the displayed
@@ -132,8 +131,9 @@ keys worked directly and holding **Fn** produced standard function keys.
 4. Run `./magic-keyboard status`. Look for `connected: yes` and a battery
    percentage. Reconnect USB if the wireless connection fails.
 
-Bluetooth and UPower matches use device names as hints. Renamed devices
-may be missed. Multiple keyboards may yield several anonymous readings.
+For wireless setup, BlueZ must report a paired, connected keyboard with
+Apple vendor ID `004C` and product ID `026C`. A name alone cannot enable
+setup. Battery reporting uses the model name. Multiple keyboards may yield several anonymous readings.
 An unavailable percentage means no matching UPower reading was found.
 
 ## Backup, restoration and uninstallation
@@ -161,7 +161,7 @@ intact. With no active installation they have nothing to undo.
 
 | Symptom | Next step |
 | --- | --- |
-| No matching USB device | Check the data cable and model. Bluetooth-only detection cannot authorize setup |
+| Keyboard not identified | Confirm it is connected in Bluetooth Settings. If the device ID is missing, try a USB data cable |
 | Wrong symbols after setup | Switch to English (Macintosh) and check `status` for both options. Sign out and back in if needed |
 | Unsupported session or locked GNOME key | Use the original Ubuntu GNOME X11 session. Check desktop policy with the administrator |
 | Existing or changed driver file | Inspect it with the administrator. The utility refuses to adopt existing files, including those from the old personal script |
@@ -193,15 +193,12 @@ See [SECURITY.md](SECURITY.md).
 Run `./tests/check.sh` as an ordinary user with Git, ShellCheck and shfmt
 available. Tests use synthetic hardware and command doubles. Read the
 [testing guide](docs/testing.md) and [contribution guide](CONTRIBUTING.md)
-before opening a pull request. The [changelog](CHANGELOG.md) tracks
-unreleased work.
+before opening a pull request. See the [changelog](CHANGELOG.md) for release notes.
 
-## Roadmap
+## Future improvements
 
-- Validate reboot, reconnect, wake and recovery on the original hardware.
-- Gather reproducible results for additional kernels and Wayland.
-- Evaluate ANSI US, British ISO, Belgian and French AZERTY, German QWERTZ
-  and other Magic Keyboard generations individually.
+Use GitHub issues and pull requests to share test results or contribute
+support for other layouts, keyboard models and Linux desktops.
 
 ## License and affiliation
 

@@ -6,7 +6,7 @@ All notable changes are recorded here following
 
 ## [Unreleased]
 
-Target milestone **0.1.0**.
+## [0.1.0] - 2026-12-23
 
 ### Added
 
@@ -16,6 +16,13 @@ Target milestone **0.1.0**.
 - GNOME list merging, system-wide Apple driver settings, private backups,
   retryable initramfs updates, restore and uninstall.
 - Isolated regression tests, CI, security guidance and hardware test plan.
+
+### Fixed
+
+- Recognize a paired, connected Bluetooth A1843 by vendor `004C` and
+  product `026C`. Detection and configuration now work without USB when
+  BlueZ supplies these IDs. Added a regression test for the observed
+  Bluetooth modalias and a 100% battery reading.
 
 ### Security
 

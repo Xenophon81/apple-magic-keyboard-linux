@@ -13,12 +13,13 @@ device names, OS metadata and backup values are always data.
 
 ## From device to profile
 
-A USB vendor/product pair suggests a model. The user confirms physical
+A USB or Bluetooth vendor/product pair suggests a model. The user confirms physical
 geometry and language separately. The generic profile reports an Apple
 keyboard based on vendor and name and has no write targets. Bluetooth
 names are useful for discovering candidates but unreliable for choosing a
-layout. Every configuration path requires the USB ID and either explicit
-profile selection or interactive confirmation.
+layout. Setup requires USB `05ac:026c` or a paired, connected device
+with BlueZ modalias IDs `004c:026c`, plus explicit profile selection
+or interactive confirmation.
 
 A future profile needs evidence for the transport IDs, a separate geometry
 and language choice, tested XKB and driver values, and fixtures. Update

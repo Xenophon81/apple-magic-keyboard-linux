@@ -29,6 +29,7 @@ for cmd in bash dirname readlink uname timeout grep awk cat cmp flock mktemp mkd
 done
 
 printf 'ID=ubuntu\nVERSION_ID="24.04"\n' >"$root/etc/os-release"
+echo "Private Magic Keyboard" >"$root/alias"
 echo 05ac >"$usb/idVendor"
 echo 026c >"$usb/idProduct"
 echo 'Magic Keyboard' >"$usb/product"
@@ -79,8 +80,30 @@ run success status
 contains 'USB: Apple'
 contains 'Bluetooth: Apple'
 contains 'connected: yes'
-contains '72%'
+contains '100%'
 if grep -Fq -e "$address" -e 'Private' -e '4%' "$root/output"; then fail 'device data leaked'; fi
+# Bluetooth-only A1843 with a renamed device and no USB or input fallback.
+echo "Private Peripheral" >"$root/alias"
+mv "$usb/idProduct" "$root/product"
+mv "$input/name" "$root/name"
+printf ' Paired: yes\n Connected: yes\n Modalias: bluetooth:v004Cp026Cd0206\n' >"$root/paired"
+run success status
+contains 'Bluetooth: Apple Magic Keyboard with Numeric Keypad (A1843'
+contains '100%'
+contains 'connected: yes'
+if grep -Fq -e 'No supported keyboard' -e "$address" -e 'Private' "$root/output"; then fail 'Bluetooth identification'; fi
+run success detect
+contains 'A1843'
+run success configure --dry-run
+run success "${install_cmd[@]}" --dry-run
+cp "$root/paired" "$root/good"
+for change in 's/004C/05AC/' 's/026C/026D/' 's/Connected: yes/Connected: no/' 's/Paired: yes/Paired: no/' 's/0206/0206extra/'; do
+  sed "$change" "$root/good" >"$root/paired"
+  run failure configure --dry-run
+done
+cp "$root/good" "$root/paired"
+mv "$root/product" "$usb/idProduct"
+mv "$root/name" "$input/name"
 run success bluetooth --dry-run
 contains 'would offer'
 echo ' Paired: no' >"$root/paired"
@@ -151,7 +174,11 @@ contains 'symbolic link'
 rm "$state/original"
 unchanged
 
+mv "$usb/idProduct" "$root/product"
+cp "$root/good" "$root/paired"
 run success configure <<<y
+mv "$root/product" "$usb/idProduct"
+echo ' Paired: no' >"$root/paired"
 [[ $(<"$root/sources") == "[('xkb', 'be'), ('ibus', 'example'), ('xkb', 'us+mac')]" ]]
 [[ $(<"$root/xkb-options") == "['compose:menu', 'lv3:ralt_switch', 'eurosign:2']" ]]
 grep -qx 'options hid_apple iso_layout=0 fnmode=3' "$conf"

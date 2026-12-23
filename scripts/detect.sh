@@ -56,6 +56,12 @@ scan_keyboards() {
         ;;
     esac
   done
+  pairing_status
+  if $bt_a1843; then
+    echo 'Bluetooth: Apple Magic Keyboard with Numeric Keypad (A1843 candidate, 004c:026c)'
+    a1843=true
+    return
+  fi
   for dev in "$input_dir"/input*; do
     [[ -r $dev/id/bustype && -r $dev/id/vendor && -r $dev/name ]] || continue
     bus=$(<"$dev/id/bustype") || continue
@@ -63,7 +69,7 @@ scan_keyboards() {
     name=$(<"$dev/name") || continue
     [[ $bus == 0005 ]] || continue
     [[ $(identify_profile bluetooth "${vendor,,}" '' "$name") == generic ]] || continue
-    echo 'Bluetooth: Apple keyboard (generic detection only, use USB for setup)'
+    echo 'Bluetooth: Apple keyboard (generic detection only)'
     generic=true
     break
   done
@@ -88,22 +94,30 @@ detect() {
 
 pairing_status() {
   local devices info kind addr name found=false connected
+  local modalias candidate
+  bt_a1843=false
   if ! have bluetoothctl || ! devices=$(timeout 6 bluetoothctl devices Paired 2>/dev/null); then
     echo 'Pairing check unavailable. Check BlueZ and your Bluetooth adapter.'
     return
   fi
   while read -r kind addr name; do
     [[ $kind == Device && $addr =~ ^([[:xdigit:]]{2}:){5}[[:xdigit:]]{2}$ ]] || continue
-    [[ ${name,,} == *"magic keyboard"* || ${name,,} == *apple*keyboard* ]] || continue
     if ! info=$(timeout 6 bluetoothctl info "$addr" 2>/dev/null); then continue; fi
     grep -Eq '^[[:space:]]*Paired: yes[[:space:]]*$' <<<"$info" || continue
+    candidate=unknown
+    modalias=$(awk 'tolower($1)=="modalias:" && NF==2 {print tolower($2)}' <<<"$info")
+    if [[ $modalias =~ ^bluetooth:v([[:xdigit:]]{4})p([[:xdigit:]]{4})d[[:xdigit:]]{4}$ ]]; then
+      candidate=$(identify_profile bluetooth "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" "$name")
+    fi
+    [[ $candidate == a1843-iso-en || ${name,,} == *"magic keyboard"* || ${name,,} == *apple*keyboard* ]] || continue
     connected=unknown
     if grep -Eq '^[[:space:]]*Connected: yes[[:space:]]*$' <<<"$info"; then connected=yes; fi
     if grep -Eq '^[[:space:]]*Connected: no[[:space:]]*$' <<<"$info"; then connected=no; fi
+    if [[ $connected == yes && $candidate == a1843-iso-en ]]; then bt_a1843=true; fi
     printf 'Bluetooth keyboard candidate: paired (connected: %s)\n' "$connected"
     found=true
   done <<<"$devices"
-  if ! $found; then echo 'No paired Apple keyboard verified by name.'; fi
+  if ! $found; then echo 'No paired Apple keyboard verified.'; fi
 }
 
 battery() {
@@ -137,7 +151,6 @@ status() {
   if [[ -e $conf || -L $conf ]]; then echo 'Driver drop-in present.'; else echo 'No driver drop-in.'; fi
   if [[ -f $backup ]]; then echo 'Original backup present.'; fi
   if [[ -e $state/pending ]]; then echo 'Initramfs update pending. Retry the last command.'; fi
-  pairing_status
   battery
 }
 
